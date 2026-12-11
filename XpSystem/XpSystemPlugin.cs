@@ -4,6 +4,7 @@ using System.IO;
 using HarmonyLib;
 using LabApi.Events.CustomHandlers;
 using LabApi.Features;
+using LabApi.Features.Wrappers;
 using LabApi.Loader.Features.Paths;
 using LabApi.Loader.Features.Plugins;
 using MEC;
@@ -26,7 +27,7 @@ internal class XpSystemPlugin : Plugin<Config>
 
     public override string Author => "MedveMarci";
 
-    public override Version Version { get; } = new(1, 1, 0);
+    public override Version Version { get; } = new(2, 0, 0, 1);
 
     public override Version RequiredApiVersion => new(LabApiProperties.CompiledVersion);
 
@@ -36,7 +37,10 @@ internal class XpSystemPlugin : Plugin<Config>
         {
             Singleton = this;
 
-            string dataDirectory = Path.Combine(PathManager.Configs.FullName, Config.DataFolder);
+            string rootDirectory = Path.Combine(PathManager.Configs.FullName, Config.DataFolder);
+            string dataDirectory = Config.SeparateByPort ? Path.Combine(rootDirectory, Server.Port.ToString()) : rootDirectory;
+            if (Config.SeparateByPort)
+                CopyLegacyDataFile(rootDirectory, dataDirectory, Config.DataFileName);
             XpStorage.Initialize(dataDirectory, Config.DataFileName);
 
             _eventHandlers = new EventHandlers();
@@ -83,6 +87,18 @@ internal class XpSystemPlugin : Plugin<Config>
         {
             LogManager.Error($"Failed to disable: {ex}");
         }
+    }
+
+    private static void CopyLegacyDataFile(string rootDirectory, string dataDirectory, string fileName)
+    {
+        string legacyPath = Path.Combine(rootDirectory, fileName);
+        string targetPath = Path.Combine(dataDirectory, fileName);
+        if (!File.Exists(legacyPath) || File.Exists(targetPath))
+            return;
+
+        Directory.CreateDirectory(dataDirectory);
+        File.Copy(legacyPath, targetPath);
+        LogManager.Info($"Copied legacy XP data file '{legacyPath}' to '{targetPath}'.");
     }
 
     private static IEnumerator<float> AutoSaveCoroutine(int intervalSeconds)

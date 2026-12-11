@@ -25,15 +25,39 @@ internal static class XpInfoMenu
             _header = new SSGroupHeader("XpSystem");
             _textArea = new SSTextArea(config.InfoMenuSettingId, "Loading...");
 
-            ServerSpecificSettingBase[] existing = ServerSpecificSettingsSync.DefinedSettings ?? [];
-            ServerSpecificSettingsSync.DefinedSettings = [.. existing, _header, _textArea];
             ServerSpecificSettingsSync.ServerOnStatusReceived += OnStatusReceived;
-            ServerSpecificSettingsSync.SendToAll();
+            MoveToTop();
         }
         catch (Exception ex)
         {
             LogManager.Error($"Failed to register the info menu: {ex}");
         }
+    }
+
+    internal static void MoveToTop()
+    {
+        try
+        {
+            if (_textArea == null)
+                return;
+
+            ServerSpecificSettingBase[] existing = ServerSpecificSettingsSync.DefinedSettings ?? [];
+            if (existing.Length >= 2 && existing[0] == _header && existing[1] == _textArea)
+                return;
+
+            ServerSpecificSettingsSync.DefinedSettings = [_header, _textArea, .. existing.Where(s => s != _header && s != _textArea)];
+            ServerSpecificSettingsSync.SendToAll();
+        }
+        catch (Exception ex)
+        {
+            LogManager.Error($"Failed to move the info menu to the top: {ex}");
+        }
+    }
+
+    internal static void MoveToFront(ref ServerSpecificSettingBase[] settings)
+    {
+        if (_textArea != null && settings != null)
+            settings = [_header, _textArea, .. settings.Where(s => s != _header && s != _textArea)];
     }
 
     internal static void Unregister()

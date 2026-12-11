@@ -5,11 +5,11 @@ namespace XpSystem.Patches;
 [HarmonyPatch(typeof(ServerRoles), nameof(ServerRoles.SerializeSyncVars))]
 internal static class SerializeBadgePatch
 {
-    private static void Prefix(ReferenceHub ____hub, ref string ____myText, ref string ____myColor, out (string Text, string Color)? __state)
+    private static void Prefix(ServerRoles __instance, ref string ____myText, ref string ____myColor, out (string Text, string Color)? __state)
     {
         __state = null;
 
-        if (!BadgeManager.TryGetSerializedBadge(____hub, ____myText, ____myColor, out string text, out string color))
+        if (!BadgeManager.TryGetSerializedBadge(__instance, ____myText, ____myColor, out string text, out string color))
             return;
 
         __state = (____myText, ____myColor);

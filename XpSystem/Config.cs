@@ -14,6 +14,9 @@ public class Config
     [Description("Name of the XP data file inside the data folder.")]
     public string DataFileName { get; set; } = "xp_data.json";
 
+    [Description("Stores the XP data in a separate subfolder per server port (XpSystem/<port>/), so multiple servers on the same machine and user don't share data. An existing shared data file is copied into the port folder on first start.")]
+    public bool SeparateByPort { get; set; } = true;
+
     [Description("How often (in seconds) the XP data is automatically saved to disk. Minimum: 10.")]
     public int AutoSaveIntervalSeconds { get; set; } = 60;
 

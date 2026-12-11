@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using LabApi.Features.Wrappers;
 using PlayerRoles.PlayableScps.Scp3114;
+using PlayerRoles.PlayableScps.Scp953;
 using XpSystem.ApiManager;
 
 namespace XpSystem;
@@ -73,20 +74,29 @@ public static class BadgeManager
         Clear();
     }
 
-    internal static bool TryGetSerializedBadge(ReferenceHub hub, string realText, string realColor, out string text, out string color)
+    internal static bool TryGetSerializedBadge(ServerRoles roles, string realText, string realColor, out string text, out string color)
     {
         text = color = null;
 
-        if (!Player.TryGet(hub.gameObject, out Player player) || !IsRealPlayer(player))
+        try
+        {
+            if (roles == null || !Player.TryGet(roles.gameObject, out Player player) || !IsRealPlayer(player))
+                return false;
+
+            bool replaced = TryGetBadge(player, realText, realColor, out text, out color);
+
+            BadgeState state = GetState(player.ReferenceHub);
+            state.SentText = text;
+            state.SentColor = color;
+
+            return replaced;
+        }
+        catch (Exception ex)
+        {
+            LogManager.Error($"Badge serialize error: {ex.Message}");
+            text = color = null;
             return false;
-
-        bool replaced = TryGetBadge(player, realText, realColor, out text, out color);
-
-        BadgeState state = GetState(hub);
-        state.SentText = text;
-        state.SentColor = color;
-
-        return replaced;
+        }
     }
 
     private static bool TryGetBadge(Player player, string realText, string realColor, out string text, out string color)
@@ -140,6 +150,9 @@ public static class BadgeManager
         if (player.RoleBase is Scp3114Role scp3114)
             return TryGetDisguise(scp3114, out Player disguise) ? GetRankInfo(disguise ?? player) : null;
 
+        if (player.RoleBase is Scp953Role scp953)
+            return TryGetDisguise(player, scp953, out Player disguise953) ? GetRankInfo(disguise953 ?? player) : null;
+
         bool globalBadge = XpSystemPlugin.Singleton?.Config is { GlobalBadgeRankInfo: true } && !string.IsNullOrEmpty(player.ReferenceHub.serverRoles.GlobalBadge);
         return globalBadge ? GetRankInfo(player) : null;
     }
@@ -159,6 +172,19 @@ public static class BadgeManager
         if (owner != null)
             disguise = Player.Get(owner);
 
+        return true;
+    }
+
+    private static bool TryGetDisguise(Player self, Scp953Role role, out Player disguise)
+    {
+        disguise = null;
+
+        if (!role.SubroutineModule.TryGetSubroutine(out Scp953DisguiseController controller) || !controller.HasStolenNickname)
+            return false;
+
+        string nickname = controller.CurrentNickname;
+        disguise = Player.List.FirstOrDefault(p => p != self && p.ReferenceHub != null
+            && (p.ReferenceHub.nicknameSync.DisplayName == nickname || p.Nickname == nickname));
         return true;
     }
 
@@ -207,7 +233,7 @@ public static class BadgeManager
         if (string.IsNullOrEmpty(color))
             return false;
 
-        foreach (ServerRoles.NamedColor namedColor in roles.NamedColors)
+        foreach (ServerRoleColors.NamedColor namedColor in ServerRoleColors.Singleton.Entries)
             if (namedColor.Name == color)
                 return !namedColor.Restricted;
 

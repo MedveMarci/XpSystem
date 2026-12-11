@@ -31,14 +31,14 @@
 
     <ItemGroup>
         <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3" PrivateAssets="all"/>
-        <PackageReference Include="Lib.Harmony" Version="2.4.2"/>
-        <PackageReference Include="Northwood.LabAPI" Version="1.1.7"/>
-        <PackageReference Include="System.Text.Json" Version="9.0.4"/>
+        <PackageReference Include="Lib.Harmony" Version="2.4.3" />
+        <PackageReference Include="System.Text.Json" Version="10.0.0" />
     </ItemGroup>
 
     <ItemGroup>
-        <Reference Include="Assembly-CSharp" HintPath="$(sl_references)\Assembly-CSharp.dll" Publicize="true"/>
-        <Reference Include="Assembly-CSharp-firstpass" HintPath="$(sl_references)\Assembly-CSharp-firstpass.dll"/>
+        <Reference Include="LabApi" HintPath="$(sl_references)\LabApi.dll" Private="false"/>
+        <Reference Include="Northwood.SCPSL" HintPath="$(sl_references)\Northwood.SCPSL.dll" Publicize="true"/>
+        <Reference Include="DigitalDust" HintPath="$(sl_references)\DigitalDust.dll"/>
         <Reference Include="Mirror" HintPath="$(sl_references)\Mirror.dll"/>
         <Reference Include="CommandSystem.Core" HintPath="$(sl_references)\CommandSystem.Core.dll"/>
         <Reference Include="UnityEngine.CoreModule" HintPath="$(sl_references)\UnityEngine.CoreModule.dll"/>
@@ -49,7 +49,6 @@
 
     <ItemGroup>
         <Content Include="..\README.md" Link="README.md"/>
-        <Content Include="..\CHANGELOG.md" Link="CHANGELOG.md"/>
     </ItemGroup>
 
     <Target Name="PostBuild" AfterTargets="PostBuildEvent" Condition="'$(OS)' == 'Windows_NT'">

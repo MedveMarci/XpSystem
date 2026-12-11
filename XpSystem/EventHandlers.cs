@@ -1,14 +1,17 @@
+using InventorySystem.Items;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using LabApi.Events.Arguments.PlayerEvents;
 using LabApi.Events.Arguments.Scp049Events;
 using LabApi.Events.Arguments.Scp3114Events;
+using PlayerRoles.PlayableScps.Scp953;
 using LabApi.Events.Arguments.Scp914Events;
 using LabApi.Events.Arguments.ServerEvents;
 using LabApi.Events.CustomHandlers;
 using LabApi.Features.Extensions;
 using LabApi.Features.Wrappers;
+using MEC;
 using PlayerRoles;
 using PlayerStatsSystem;
 using XpSystem.ApiManager;
@@ -144,6 +147,12 @@ internal class EventHandlers : CustomEventsHandler
         base.OnServerWaitingForPlayers();
     }
 
+    public override void OnServerRoundStarted()
+    {
+        Timing.CallDelayed(0f, XpInfoMenu.MoveToTop);
+        base.OnServerRoundStarted();
+    }
+
     public override void OnPlayerDeath(PlayerDeathEventArgs ev)
     {
         try
@@ -200,6 +209,18 @@ internal class EventHandlers : CustomEventsHandler
     public override void OnPlayerChangedRole(PlayerChangedRoleEventArgs ev)
     {
         if (ev.OldRole == RoleTypeId.Scp3114 || ev.NewRole.RoleTypeId == RoleTypeId.Scp3114)
+            BadgeManager.Refresh(ev.Player);
+
+        if (ev.NewRole is Scp953Role scp953 && scp953.SubroutineModule.TryGetSubroutine(out Scp953DisguiseController controller))
+        {
+            Player scp = ev.Player;
+            controller.DisguiseChanged += (_, _) =>
+            {
+                BadgeManager.Refresh(scp);
+                Timing.CallDelayed(0.5f, () => BadgeManager.Refresh(scp));
+            };
+        }
+        else if (ev.OldRole == RoleTypeId.Scp953)
             BadgeManager.Refresh(ev.Player);
 
         base.OnPlayerChangedRole(ev);

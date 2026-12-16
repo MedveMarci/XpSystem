@@ -33,10 +33,10 @@
         <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3" PrivateAssets="all"/>
         <PackageReference Include="Lib.Harmony" Version="2.4.3" />
         <PackageReference Include="System.Text.Json" Version="10.0.0" />
+        <PackageReference Include="Northwood.LabAPI" Version="2.0.0-beta.2" />
     </ItemGroup>
 
     <ItemGroup>
-        <Reference Include="LabApi" HintPath="$(sl_references)\LabApi.dll" Private="false"/>
         <Reference Include="Northwood.SCPSL" HintPath="$(sl_references)\Northwood.SCPSL.dll" Publicize="true"/>
         <Reference Include="DigitalDust" HintPath="$(sl_references)\DigitalDust.dll"/>
         <Reference Include="Mirror" HintPath="$(sl_references)\Mirror.dll"/>
